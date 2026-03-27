@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Message Board</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="theme-light">
+    <main class="container">
+      <header class="banner">
+        <h1>Message Board</h1>
+        <p>Deposez et consultez des messages.</p>
+      </header>
+
+      <section class="panel" aria-labelledby="messages-title">
+        <h2 id="messages-title">Messages</h2>
+        <ul id="messages-list" aria-live="polite">
+          <li>Message exemple 1</li>
+          <li>Message exemple 2</li>
+          <li>Message exemple 3</li>
+          <li>Message exemple 4</li>
+          <li>Message exemple 5</li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="publisher-title">
+        <h2 id="publisher-title">Publier un message</h2>
+
+        <label for="api-url">URL du micro-service</label>
+        <input id="api-url" type="text" />
+
+        <label for="pseudo">Pseudo</label>
+        <input id="pseudo" type="text" placeholder="anonymous" />
+
+        <label for="new-message">Message</label>
+        <textarea id="new-message" rows="4" placeholder="Ecrivez votre message"></textarea>
+
+        <div class="actions">
+          <button id="send-btn" type="button">Envoyer</button>
+          <button id="refresh-btn" type="button">Mettre a jour</button>
+          <button id="theme-btn" type="button">Basculer theme</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

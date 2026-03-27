@@ -1,0 +1,110 @@
+:root {
+  --bg: #eef2f7;
+  --text: #1f2937;
+  --panel-bg: #ffffff;
+  --border: #d1d9e6;
+  --accent: #0f766e;
+  --muted: #4b5563;
+  --btn-bg: #0f766e;
+  --btn-text: #ffffff;
+}
+
+body.theme-dark {
+  --bg: #0f172a;
+  --text: #e2e8f0;
+  --panel-bg: #1e293b;
+  --border: #334155;
+  --accent: #22d3ee;
+  --muted: #cbd5e1;
+  --btn-bg: #22d3ee;
+  --btn-text: #082f49;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.container {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 0 1rem 2rem;
+}
+
+.banner,
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+}
+
+.banner {
+  margin-bottom: 1rem;
+}
+
+.banner h1 {
+  margin: 0 0 0.25rem;
+  color: var(--accent);
+}
+
+.banner p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.panel {
+  margin-top: 1rem;
+}
+
+#messages-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+#messages-list li {
+  margin: 0.5rem 0;
+}
+
+label {
+  display: block;
+  margin: 0.8rem 0 0.25rem;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-bg);
+  color: var(--text);
+  padding: 0.6rem;
+}
+
+.actions {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+}

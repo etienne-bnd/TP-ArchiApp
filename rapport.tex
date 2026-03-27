@@ -1,0 +1,357 @@
+\documentclass[12pt, a4paper]{article}
+
+\usepackage[utf-8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+
+\geometry{margin=2.5cm}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Message Board}
+\lhead{Rapport de Projet}
+\cfoot{\thepage}
+
+\lstset{%
+  language=JavaScript,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{red},
+  breaklines=true,
+  tabsize=2,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{gray}
+}
+
+\title{\textbf{Rapport de Projet : Message Board}}
+\author{Application Web de Gestion de Messages}
+\date{Mars 2026}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+Ce rapport décrit le développement d'une application web simple pour afficher et poster des messages. Le projet \emph{Message Board} respecte les consignes pédagogiques relatives à la création d'une première application web avec interface utilisateur et backend serveur.
+
+L'application permet aux utilisateurs de :
+\begin{itemize}
+  \item Consulter une liste de messages existants
+  \item Poster de nouveaux messages avec pseudonyme
+  \item Rafraîchir la liste des messages
+  \item Basculer entre un thème clair et un thème sombre
+\end{itemize}
+
+\section{Architecture du Projet}
+
+\subsection{Structure du Projet}
+
+Le projet suit une architecture client-serveur simple :
+
+\begin{lstlisting}
+ArchiApp/
+├── index.js           # Serveur Express.js
+├── package.json       # Dépendances et scripts
+├── public/
+│   ├── index.html     # Page HTML
+│   ├── script.js      # Logique JavaScript client
+│   └── style.css      # Feuille de styles
+└── instructions.md    # Consignes du projet
+\end{lstlisting}
+
+\subsection{Vue d'Ensemble}
+
+\begin{itemize}
+  \item \textbf{Backend} : Serveur Node.js avec Express.js
+  \item \textbf{Frontend} : HTML5, CSS3, JavaScript vanilla
+  \item \textbf{Communication} : API REST via requêtes HTTP (fetch)
+  \item \textbf{Stockage} : Mémoire volatile (tableau JavaScript)
+\end{itemize}
+
+\section{Choix de Mise en Œuvre}
+
+\subsection{Backend : Express.js}
+
+Express.js a été choisi pour sa simplicité et sa popularité. Il permet de :
+\begin{itemize}
+  \item Configurer rapidement un serveur HTTP
+  \item Définir des routes API de manière déclarative
+  \item Servir les fichiers statiques du frontend
+  \item Gérer les en-têtes CORS pour les requêtes cross-origin
+\end{itemize}
+
+\subsubsection{Configuration CORS}
+
+Le serveur active CORS (Cross-Origin Resource Sharing) pour permettre au client de faire des requêtes AJAX :
+
+\begin{lstlisting}
+app.use(function (req, res, next) {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header(
+    "Access-Control-Allow-Headers",
+    "Origin, X-Requested-With, Content-Type, Accept"
+  );
+  next();
+});
+\end{lstlisting}
+
+Cela permet au frontend d'accéder à l'API même si le serveur évolue vers un domaine différent.
+
+\subsection{Frontend : HTML5 Sémantique}
+
+Le HTML est structuré avec des éléments sémantiques :
+
+\begin{itemize}
+  \item \textbf{`<header>`} : Bandeau de titre avec contexte
+  \item \textbf{`<section>`} : Sections principales (messages et formulaire)
+  \item \textbf{`<ul>`} : Liste non-ordonnée des messages
+  \item \textbf{`<textarea>`} : Champ de saisie pour les messages
+  \item \textbf{`<button>`} : Boutons d'action
+\end{itemize}
+
+Les attributs d'accessibilité (`aria-labelledby`, `aria-live`) améliorent l'expérience utilisateur pour les lecteurs d'écran.
+
+\subsection{JavaScript Client : Fetch API}
+
+Le JavaScript client utilise la \emph{Fetch API} moderne pour :
+\begin{itemize}
+  \item Récupérer les messages du serveur (GET /msg/getAll)
+  \item Poster de nouveaux messages (GET /msg/post/)
+  \item Gérer les erreurs réseau
+  \item Normaliser l'URL du serveur (localhost vs domaine externe)
+\end{itemize}
+
+\subsection{CSS : Variables CSS et Thématisation}
+
+Les styles utilisent des variables CSS (\texttt{--bg}, \texttt{--text}, \texttt{--accent}, etc.) pour faciliter le changement de thème dynamique :
+
+\begin{lstlisting}
+:root {
+  --bg: #eef2f7;
+  --text: #1f2937;
+  --accent: #0f766e;
+  --btn-bg: #0f766e;
+}
+
+body.theme-dark {
+  --bg: #0f172a;
+  --text: #e2e8f0;
+  --accent: #22d3ee;
+  --btn-bg: #22d3ee;
+}
+\end{lstlisting}
+
+La classe \texttt{.theme-dark} est ajoutée/retirée du \texttt{<body>} via JavaScript lors du clic sur le bouton "Basculer thème".
+
+\section{Stockage des Données}
+
+\subsection{Structure de Données}
+
+Les messages sont stockés dans un tableau JavaScript en mémoire :
+
+\begin{lstlisting}
+let allMsgs = [
+  { msg: "Hello World", pseudo: "system", date: "2026-03-27T..." },
+  { msg: "foobar", pseudo: "system", date: "2026-03-27T..." },
+  { msg: "CentraleSupelec Forever", pseudo: "system", date: "..." },
+];
+\end{lstlisting}
+
+\textbf{Chaque message est un objet avec :}
+\begin{itemize}
+  \item \texttt{msg} (string) : Contenu du message
+  \item \texttt{pseudo} (string) : Pseudonyme de l'auteur
+  \item \texttt{date} (ISO 8601) : Timestamp du message
+\end{itemize}
+
+\subsection{Avantages et Limitations}
+
+\textbf{Avantages :}
+\begin{itemize}
+  \item Simple et rapide à implémenter
+  \item Pas de dépendance externe (base de données)
+  \item Performances excellentes pour de petits volumes
+  \item Idéal pour un prototype ou une démonstration
+\end{itemize}
+
+\textbf{Limitations :}
+\begin{itemize}
+  \item Les données sont perdues au redémarrage du serveur
+  \item Pas de persistance
+  \item Pas de scalabilité multi-serveur
+  \item Limité aux sessions courtes
+\end{itemize}
+
+Pour une application en production, une base de données (PostgreSQL, MongoDB, etc.) serait nécessaire.
+
+\section{API REST}
+
+Le serveur expose les routes suivantes :
+
+\subsection{Routes de Test}
+
+\begin{itemize}
+  \item \textbf{GET /test/<payload>} : Echo service (retourne le payload)
+  \item \textbf{GET /cpt/query} : Retourne la valeur du compteur
+  \item \textbf{GET /cpt/inc} : Incrémente le compteur (optionnel avec paramètre \texttt{?v=X})
+\end{itemize}
+
+\subsection{Routes des Messages (Principales)}
+
+\begin{itemize}
+  \item \textbf{GET /msg/getAll} : Retourne tous les messages
+  \item \textbf{GET /msg/nber} : Retourne le nombre de messages
+  \item \textbf{GET /msg/get/<index>} : Retourne un message spécifique
+  \item \textbf{GET /msg/post/<message>?pseudo=<pseudo>} : Poste un nouveau message
+  \item \textbf{GET /msg/del/<index>} : Supprime un message
+\end{itemize}
+
+\subsubsection{Exemple de Requête}
+
+\begin{lstlisting}
+GET /msg/post/Mon%20nouveau%20message?pseudo=Alice
+
+Réponse:
+123  (index du message créé)
+\end{lstlisting}
+
+\section{Fonctionnalités Implémentées}
+
+\subsection{Conformité aux Consignes}
+
+Le projet répond à toutes les exigences pédagogiques :
+
+\begin{itemize}
+  \item[$\checkmark$] Bandeau de titre présentant le sujet
+  \item[$\checkmark$] Liste de 5 messages initiaux
+  \item[$\checkmark$] Un seul \texttt{<textarea>} pour poster
+  \item[$\checkmark$] Un seul \texttt{<button>} pour envoyer
+  \item[$\checkmark$] Mise en forme CSS complète
+  \item[$\checkmark$] Communication client-serveur via API
+\end{itemize}
+
+\subsection{Fonctionnalités Supplémentaires}
+
+Au-delà des consignes minimales :
+
+\begin{itemize}
+  \item \textbf{Champ pseudonyme} : Permet de signer les messages
+  \item \textbf{Champ URL du serveur} : Flexibilité pour les déploiements
+  \item \textbf{Bouton Mettre à jour} : Rafraîchir la liste
+  \item \textbf{Bouton Basculer thème} : Mode clair/sombre
+  \item \textbf{Gestion des erreurs} : Affichage d'alertes en cas de problème
+  \item \textbf{Suppressions de messages} : Routes API implémentées (non utilisées par le frontend)
+  \item \textbf{Accessibilité} : Attributs ARIA pour les lecteurs d'écran
+  \item \textbf{Validation} : Vérification des entrées (messages vides, etc.)
+\end{itemize}
+
+\section{Technologies Utilisées}
+
+\subsection{Backend}
+
+\begin{itemize}
+  \item \textbf{Node.js} : Runtime JavaScript serveur
+  \item \textbf{Express.js 4.17.1} : Framework web minimaliste
+\end{itemize}
+
+\subsection{Frontend}
+
+\begin{itemize}
+  \item \textbf{HTML5} : Structure sémantique
+  \item \textbf{CSS3} : Variables CSS, Flexbox, media queries
+  \item \textbf{JavaScript (ES6+)} : Fetch API, async/await, event listeners
+\end{itemize}
+
+\subsection{Déploiement}
+
+\begin{itemize}
+  \item \textbf{Package Manager} : npm
+  \item \textbf{Port défaut} : 8080
+  \item \textbf{Serveur de fichiers statiques} : Express.static
+\end{itemize}
+
+\section{Processus de Développement}
+
+\subsection{Itérations}
+
+Le projet a suivi une approche itérative :
+
+\begin{enumerate}
+  \item \textbf{Itération 1} : Skeleton minimaliste sans MessageBoard
+  \item \textbf{Itération 2} : Intégration de la structure MessageBoard complète
+  \item \textbf{Finale} : Réorganisation du projet pour utiliser MessageBoard comme base
+\end{enumerate}
+
+\subsection{Refactoring}
+
+Pour améliorer la structure :
+\begin{itemize}
+  \item Suppression des fichiers dupliqués
+  \item Consolidation à la racine du projet
+  \item Alignement complet avec les consignes pédagogiques
+\end{itemize}
+
+\section{Guide d'Utilisation}
+
+\subsection{Lancer l'Application}
+
+\begin{lstlisting}[language=bash]
+# Installer les dépendances
+npm install
+
+# Lancer le serveur
+npm start
+\end{lstlisting}
+
+Le serveur démarre sur \textbf{http://localhost:8080}
+
+\subsection{Utiliser l'Application}
+
+\begin{enumerate}
+  \item Ouvrir le navigateur sur \texttt{http://localhost:8080}
+  \item Voir la liste des messages initiaux
+  \item Entrer un pseudonyme (optionnel)
+  \item Écrire un message dans le textarea
+  \item Cliquer sur "Envoyer"
+  \item Le message apparaît immédiatement dans la liste
+  \item Cliquer sur "Mettre à jour" pour rafraîchir (manuellement)
+  \item Cliquer sur "Basculer thème" pour passer au mode sombre
+\end{enumerate}
+
+\section{Conclusion}
+
+Le projet \emph{Message Board} démontre les principes fondamentaux du développement web full-stack :
+
+\begin{itemize}
+  \item \textbf{Architecture modulaire} : Séparation claire entre frontend et backend
+  \item \textbf{API REST} : Communication simple et standardisée
+  \item \textbf{HTML sémantique} : Accessibilité et maintenabilité
+  \item \textbf{CSS moderne} : Variables et thématisation
+  \item \textbf{JavaScript fonctionnel} : Async/await et fetch API
+  \item \textbf{Stockage temporaire} : Approprié pour les prototypes
+\end{itemize}
+
+L'application est entièrement fonctionnelle, conforme aux consignes, et pourrait être étendue avec :
+\begin{itemize}
+  \item Une base de données persistante
+  \item L'authentification utilisateur
+  \item Les WebSockets pour les mises à jour en temps réel
+  \item Un système de modération
+  \item L'historique des messages archivés
+\end{itemize}
+
+\vspace{1cm}
+
+\textit{Rapport généré le 27 mars 2026}
+
+\end{document}
